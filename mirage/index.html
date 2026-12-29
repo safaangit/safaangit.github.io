@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mirage: A Pgh Muslim Bros Story</title>
+<meta name="description" content="Abouk went 8-6. The desert has questions. Then he plays Ahsen for the title.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b1230">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mirage: A Pgh Muslim Bros Story">
+<meta property="og:description" content="Abouk went 8-6. The desert has questions. Then he plays Ahsen for the title.">
+<meta property="og:image" content="https://safaangit.github.io/mirage/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://safaangit.github.io/mirage/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/dela-gothic-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/three.module.min.js"><link rel="modulepreload" href="js/world.js"><link rel="modulepreload" href="js/sets.js"><link rel="modulepreload" href="js/facts.js"><link rel="modulepreload" href="js/audio.js"><link rel="modulepreload" href="js/lines.js"><link rel="modulepreload" href="js/data.js">
+<style>
+@font-face{font-family:"Dela Gothic One";src:url(fonts/dela-gothic-one-latin-400.woff2) format("woff2");font-display:block}
+@font-face{font-family:Roboto;font-weight:500;src:url(fonts/roboto-latin-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Roboto;font-weight:700;src:url(fonts/roboto-latin-700.woff2) format("woff2");font-display:swap}
+:root{--sand:#f4b53a;--rust:#c2542d;--ink:#1b1230;--big:"Dela Gothic One",sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:#fff;font:500 18px/1.35 Roboto,system-ui,sans-serif;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:700 18px/1.1 Roboto,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:14px;min-height:52px;padding:0 20px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.96)} button:focus-visible{outline:3px solid var(--sand);outline-offset:3px}
+button.go{background:var(--sand)} button.sq{width:52px;padding:0;display:grid;place-items:center;flex:none} button.sq svg{width:26px;height:26px}
+#top{position:fixed;z-index:5;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 14px 0;display:flex;gap:12px;align-items:center;pointer-events:none}
+#top>*{pointer-events:auto}
+#dots{flex:1;display:flex;gap:5px}#dots i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.35)}#dots i.on{background:#fff}
+#snd{background:rgba(27,18,48,.72);color:#fff}
+#ui{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:44px 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;align-items:center;background:linear-gradient(transparent,rgba(16,9,32,.62) 45%);pointer-events:none}
+#ui>*{pointer-events:auto;width:100%;max-width:520px}
+#cap{font-size:20px;line-height:1.35;font-weight:700;text-align:center;text-wrap:balance;text-shadow:0 2px 10px rgba(0,0,0,.75);min-height:27px;pointer-events:none!important}
+#toy{display:flex;flex-direction:column;gap:10px}#toy:empty{display:none}
+#cap:not(:empty)+#toy>p:first-child{display:none}
+#toy h2,#title h1{font-family:var(--big);font-weight:400;line-height:1.05;text-wrap:balance}#toy h2{font-size:25px;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#toy p{text-align:center;text-wrap:balance;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.row{display:flex;gap:10px;align-items:center}.row>button:not(.sq){flex:1}
+.pick{background:rgba(27,18,48,.82);border-radius:14px;color:#fff;flex:1;min-height:52px;display:grid;place-items:center;font-weight:700;text-align:center;padding:4px 8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:rgba(27,18,48,.82);border-radius:14px;padding:10px 6px;text-align:center;font-size:15px;line-height:1.2}.stats b{display:block;font:400 23px/1.15 var(--big);margin-bottom:3px}
+#nav{display:flex;gap:10px}#nav .go{flex:1}
+#title{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;padding:max(15vh,90px) 20px 0;text-align:center;pointer-events:none;transition:opacity .5s}
+#title h1{font-size:clamp(52px,17vw,140px);color:#fff3d6;text-shadow:0 .05em 0 var(--rust),0 .14em .3em rgba(60,16,0,.55);letter-spacing:-.02em}
+#title p{font-size:20px;font-weight:700;margin-top:14px;text-shadow:0 1px 10px rgba(80,20,0,.8)}
+.off{opacity:0!important;pointer-events:none!important}
+.off *{pointer-events:none!important}
+#say{position:fixed;z-index:4;left:0;top:0;max-width:min(300px,78vw);background:#fff;color:var(--ink);font-weight:700;font-size:19px;line-height:1.25;border-radius:18px;padding:12px 16px;text-wrap:balance;opacity:0;pointer-events:none;box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .12s}
+#say.on{opacity:1}#say::after{content:"";position:absolute;left:var(--tip,50%);bottom:-11px;margin-left:-11px;border:11px solid transparent;border-bottom:0;border-top-color:#fff}
+.pop{position:fixed;z-index:4;left:0;top:0;font:400 22px/1 var(--big);-webkit-text-stroke:7px #1b1230;paint-order:stroke fill;white-space:nowrap;pointer-events:none;animation:pop 1s ease-out forwards}
+@keyframes pop{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.12}70%{opacity:1;scale:1}100%{opacity:0;translate:0 -46px}}
+#no{display:none;position:fixed;inset:0;z-index:9;padding:18vh 24px;text-align:center;background:var(--ink)}
+@media (min-width:900px){#ui{padding-bottom:26px}#toy h2{font-size:30px}}
+@media (max-height:480px){#title{padding-top:20px}#title h1{font-size:64px}#cap{font-size:17px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Animated 3D cartoon about the Pgh Muslim Bros fantasy league"></canvas>
+<div id="top"><div id="dots"></div><button id="snd" class="sq" aria-label="Sound"></button></div>
+<div id="title"><h1>MIRAGE</h1><p>A Pgh Muslim Bros Story</p></div>
+<div id="say" role="status"></div>
+<div id="ui"><div id="cap" role="status"></div><div id="toy"></div><div id="nav"><button id="back" class="sq" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" class="go">Loading</button></div></div>
+<div id="no"><h1>Abouk Went 8-6</h1><p>If everybody played everybody every week, he is 74-80. Open this on a phone with 3D graphics turned on to see the show.</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
