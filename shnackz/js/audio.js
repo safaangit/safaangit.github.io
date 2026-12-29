@@ -1,0 +1,26 @@
+// Sound: the voice file, made-up sound effects, and drums only for music (no instruments, on purpose).
+import { VOICE } from './voice.js'; import { clamp } from './util.js';
+let A = null, out, buf = null, muted = false, drum = null, nz; const live = {};
+export const words = id => VOICE[id]?.[0] || id, secs = id => VOICE[id]?.[2] || 1;
+export async function wake(load) {
+  if (!A) { A = new (window.AudioContext || window.webkitAudioContext)(); out = A.createDynamicsCompressor(); const g = live.master = A.createGain(); g.gain.value = muted ? 0 : 1; out.connect(g).connect(A.destination); nz = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = nz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; if (load) load.then(b => A.decodeAudioData(b.slice(0))).then(b => buf = b).catch(() => { }); }
+  if (A.state !== 'running') A.resume().catch(() => { });
+}
+export const mute = v => { muted = v; if (live.master) live.master.gain.value = v ? 0 : 1; }; export const sleep = v => A && (v ? A.suspend() : A.resume()).catch?.(() => { });
+/** say a line; `who` keeps one voice per person so nobody talks over themself */
+export function say(id, who = 'x', vol = 1, rate = 1) { const v = VOICE[id]; if (!A || !buf || !v) return; try { live[who]?.stop(); } catch { } const s = A.createBufferSource(), g = A.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(out); s.start(0, v[1], v[2] + .05); live[who] = s; }
+const tone = (f, t, d, type = 'square', vol = .12, to = f) => { if (!A) return; const o = A.createOscillator(), g = A.createGain(), n = A.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), n + d); g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(out); o.start(n); o.stop(n + d + .02); };
+const noise = (t, d, f, vol = .2, q = 1, type = 'bandpass') => { if (!A) return; const s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(), n = A.currentTime + t; s.buffer = nz; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(.001, n + d); s.connect(b).connect(g).connect(out); s.start(n, Math.random() * .5); s.stop(n + d + .02); };
+export const sfx = {
+  ding() { tone(1319, 0, .5, 'sine', .22); tone(1047, .22, .7, 'sine', .22); }, grab() { noise(0, .12, 3800, .3, .7); noise(.06, .1, 5200, .22, .7); tone(520, .02, .1, 'triangle', .16, 880); }, tick() { noise(0, .05, 2600, .1, 2); }, ok() { tone(660, 0, .1, 'square', .07); tone(880, .08, .1, 'square', .07); tone(1320, .16, .22, 'square', .07); },
+  alert() { tone(300, 0, .08, 'sawtooth', .16, 900); tone(900, .08, .3, 'sawtooth', .14, 700); }, hurt() { tone(260, 0, .3, 'sawtooth', .2, 60); noise(0, .2, 500, .3); }, throw() { noise(0, .22, 1100, .2, .8); }, hit() { noise(0, .12, 900, .35, .7); tone(180, 0, .14, 'square', .14, 70); }, boom() { tone(90, 0, .8, 'sine', .7, 24); noise(0, .7, 260, .6, .5, 'lowpass'); }, slip() { tone(900, 0, .45, 'sine', .15, 160); }, coins() { for (let i = 0; i < 14; i++) tone(2200 + Math.random() * 2600, i * .05 + Math.random() * .03, .09, 'triangle', .07); }, blast() { for (let i = 0; i < 5; i++) tone(700 + i * 180, i * .05, .16, 'sawtooth', .09, 300); noise(0, .4, 1800, .25); }, dash() { noise(0, .3, 2400, .25, .6); }, power() { tone(110, 0, 1.4, 'sawtooth', .2, 28); }, vault() { noise(0, .3, 700, .2); tone(140, .3, .2, 'sine', .4, 50); },
+};
+/** drums: 0 off, 1 sneaking, 2 chase, 3 boss */
+export function drums(level) {
+  if (drum) { if (drum.level === level) return; clearInterval(drum.id); drum = null; } if (!level) return; const bpm = [0, 92, 132, 148][level]; let step = 0, next = 0;
+  const kick = t => tone(120, t, .22, 'sine', .42, 38), tom = (t, f, v = .22) => tone(f, t, .2, 'sine', v, f * .5), hat = (t, v = .045) => noise(t, .04, 7800, v, 1, 'highpass'), snare = (t, v = .16) => noise(t, .13, 1900, v, .6);
+  const P = { 1: [i => i % 16 === 0 || i % 16 === 10, i => i % 16 === 8, i => i % 4 === 2], 2: [i => i % 4 === 0, i => i % 8 === 4, i => i % 2 === 1], 3: [i => [0, 3, 6, 8, 11].includes(i % 16), i => i % 8 === 4 || i % 32 > 28, i => i % 2 === 0] }[level];
+  drum = { level, id: setInterval(() => { if (!A || A.state !== 'running') return; const sp = 60 / bpm / 4; if (next < A.currentTime) next = A.currentTime + .05; while (next < A.currentTime + .25) { const t = next - A.currentTime, i = step++; if (P[0](i)) kick(t); if (P[1](i)) snare(t, level === 1 ? .07 : .17); if (P[2](i)) hat(t); if (level === 3 && i % 16 > 12) tom(t, 210 - (i % 4) * 30, .3); if (level === 1 && i % 16 === 14) tom(t, 150, .14); next += sp; } }, 60) };
+}
+/** the sound of one of his real clips; null stops it */
+let clipNow = null; export function clip(p) { const me = clipNow = {}; try { live.clip?.stop(); } catch { } live.clip = null; if (!p || !A) return; p.then(b => { if (b) return A.decodeAudioData(b.slice(0)); }).then(b => { if (!b || clipNow !== me) return; const s = A.createBufferSource(), g = A.createGain(); g.gain.value = 1.35; s.buffer = b; s.connect(g).connect(out); s.start(); live.clip = s; }).catch(() => { }); }
