@@ -10,6 +10,7 @@
 <meta name="description" content="Be the worst customer Faizan has ever had.">
 <meta property="og:title" content="SHNACKZ: Survive Faizan’s Sunoco"><meta property="og:description" content="Be the worst customer Faizan has ever had."><meta property="og:type" content="website"><meta property="og:url" content="https://safaangit.github.io/shnackz/"><meta property="og:image" content="https://safaangit.github.io/shnackz/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="modulepreload" href="js/three.module.min.js"><link rel="modulepreload" href="js/util.js"><link rel="modulepreload" href="js/world.js"><link rel="modulepreload" href="js/people.js"><link rel="modulepreload" href="js/audio.js"><link rel="modulepreload" href="js/smash.js"><link rel="modulepreload" href="js/voice.js"><link rel="preload" href="fonts/racing.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Racing Sans One";src:url(fonts/racing.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Rubik";src:url(fonts/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
@@ -39,7 +40,7 @@ h1,h2{font-family:"Racing Sans One",sans-serif;font-weight:400;line-height:.95}
 #pstats{width:100%;display:grid;gap:8px}#pstats div{display:flex;align-items:center;justify-content:space-between;font-weight:700}#pstats i{display:flex;gap:5px;width:58%}#pstats b{flex:1;height:14px;border-radius:4px;background:#2b3a78}#pstats b.y{background:var(--yel)}
 #pw{width:100%;background:#1b2f7d;border-radius:14px;padding:12px 16px;min-height:86px}#ppower{font:400 22px/1.1 "Racing Sans One",sans-serif;color:var(--yel);margin-bottom:4px}
 #dots{display:flex;gap:8px}#dots b{width:9px;height:9px;border-radius:9px;background:#3b4a8a}#dots b.y{background:#fff}
-#over .box,#win .box{width:100%;max-width:440px;background:#fff;color:#14205c;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+#over .box,#win .box,#smend .box{width:100%;max-width:440px;background:#fff;color:#14205c;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
 /* hud */
 #hud{position:fixed;inset:0;z-index:3;pointer-events:none;display:none}#hud.on{display:block}#hud::before{content:"";position:absolute;inset:0 0 auto;height:calc(var(--t) + 130px);background:linear-gradient(#0a0f2ae6,#0a0f2ab0 60%,#0a0f2a00)}
 #bar{position:absolute;left:12px;right:70px;top:calc(var(--t) + 10px)}#who{font:400 19px/1 "Racing Sans One",sans-serif;text-shadow:0 2px 4px #000;margin-bottom:6px}
@@ -56,6 +57,9 @@ h1,h2{font-family:"Racing Sans One",sans-serif;font-weight:400;line-height:.95}
 #bag{right:28px;bottom:calc(var(--b) + 160px);width:92px;height:92px;display:none;background:#fff}#bag.on{display:grid}#bag span{background:#1d8a45;font-size:14px}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(10,16,48,.35);border:3px solid rgba(255,255,255,.75);display:none;pointer-events:none;z-index:3}#stick.on{display:grid;place-items:center}#stick i{width:50px;height:50px;border-radius:50%;background:#fff}
 #hint{position:absolute;left:18px;bottom:calc(var(--b) + 26px);width:92px;font-size:14px;font-weight:700;text-shadow:0 1px 4px #000,0 0 8px #000}
+.two{display:flex;gap:10px;width:100%;max-width:360px}.two .second{padding:0 8px;font-size:16px;margin-top:0}
+#sm,#smskip{display:none}#hud.smash #bar,#hud.smash #bag,#hud.smash #drag{display:none}#hud.smash #sm{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;position:absolute;left:12px;right:70px;top:calc(var(--t) + 12px);max-width:520px}#sm div{border-radius:12px;padding:7px 9px 6px;align-content:center;gap:5px;background:var(--red);display:flex;align-items:baseline;justify-content:space-between}#sm #shim{background:#1f56d6}#sm span{font-weight:700;font-size:14px}#sm b{font:400 clamp(27px,8vw,38px)/1 "Racing Sans One",sans-serif}#smquit{pointer-events:auto;background:#0a1030;border-radius:12px;min-height:48px;padding:0 13px;font-size:15px}
+#smskip.on{display:grid;place-items:center;position:fixed;inset:0;background:#05060f;z-index:6}#smt{font:400 clamp(38px,11vw,72px)/1.05 "Racing Sans One",sans-serif;color:var(--yel);text-align:center;padding:0 24px}
 /* talk */
 #bubs{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 .bub{position:absolute;left:0;top:0;max-width:min(250px,74vw);background:#fff;color:#14152a;padding:9px 13px;border-radius:15px;font:700 17px/1.18 Rubik;text-align:center;visibility:hidden;border:3px solid #14152a}.bub.on{visibility:visible}
@@ -67,16 +71,16 @@ h1,h2{font-family:"Racing Sans One",sans-serif;font-weight:400;line-height:.95}
 #pip{position:fixed;z-index:4;left:12px;top:calc(var(--t) + 178px);width:min(52vw,250px);background:#0b0c10;border:4px solid #0b0c10;border-radius:10px;overflow:hidden;display:none;box-shadow:0 10px 26px rgba(0,0,0,.5);pointer-events:none}#pip.on{display:block}#pip video{display:block;width:100%}#pipc{font-size:14px;font-weight:700;padding:5px 7px 4px}#pip.phone{width:min(46vw,190px);border-width:6px;border-radius:20px}
 #plate{position:fixed;left:0;right:0;bottom:17%;z-index:6;display:none;text-align:center;pointer-events:none;padding:16px;background:#e8442c}#plate.on{display:block}#plate b{display:block;font:400 clamp(58px,18vw,110px)/.9 "Racing Sans One",sans-serif;color:var(--yel)}#plate span{font-weight:700;font-size:18px}
 /* end screens */
-#over,#win{justify-content:flex-start}#over .box,#win .box{margin:auto}#pause{justify-content:center}#over,#win,#pause{background:rgba(9,12,34,.72);overflow-y:auto}#over .box,#win .box{text-align:center;padding-bottom:20px;flex:none}
+#over,#win,#smend{justify-content:flex-start}#over .box,#win .box,#smend .box{margin:auto}#pause{justify-content:center}#over,#win,#smend,#pause{background:rgba(9,12,34,.72);overflow-y:auto}#over .box,#win .box,#smend .box{text-align:center;padding-bottom:20px;flex:none}
 #over .head{background:var(--red);color:#fff;padding:14px;font-size:38px}#over .no{font-weight:700;margin:14px 0 8px}#mug{display:block;width:158px;height:158px;margin:0 auto;border:8px solid #fff;outline:2px solid #c9cde0;object-fit:cover;transform:rotate(-3deg);background:#ccc}#mugn{font:400 22px "Racing Sans One",sans-serif;margin:14px 0 8px}
 dl{margin:0 20px;text-align:left}dl div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #d9dcec;gap:12px}dd{font-weight:700;margin:0}
 .box .big,.box .second{width:calc(100% - 40px);margin:16px auto 0}.box .second{background:#e6e9f8;color:#14205c;margin-top:12px}
-#win .shop{background:var(--blue);color:#fff;padding:20px 16px 18px}#win .shop h2{font-size:42px;color:var(--yel)}#win .shop p{font-size:18px;margin-top:8px;font-weight:700}#win .say{padding:14px 20px 12px;font-size:17px}#wbest{font-weight:700;padding-top:10px}
+#win .shop,#smend .shop{background:var(--blue);color:#fff;padding:20px 16px 18px}#win .shop h2,#smend .shop h2{font-size:42px;color:var(--yel)}#win .shop p,#smend .shop p{font-size:18px;margin-top:8px;font-weight:700}#win .say{padding:14px 20px 12px;font-size:17px}#wbest{font-weight:700;padding-top:10px}
 #pause h2{font-size:46px;margin-bottom:22px}
 @media (min-width:800px){#bar,#job{right:auto;width:460px}}
 @media (min-width:800px) and (min-aspect-ratio:1/1){#title{align-items:flex-start;padding:5vh 5vw}#title .top{text-align:left}#title .bot{align-items:flex-start;width:380px}#title small{text-align:left}#sheet{position:absolute;right:4vw;top:50%;transform:translateY(-50%);width:400px}.arrow{top:44%}#next{right:calc(4vw + 430px)}#pick h2.t{align-self:flex-start;margin-left:5vw;font-size:44px}#pick{justify-content:flex-start}#plate{bottom:8%}#pip{width:300px}}
 @media (max-height:640px){#sheet{gap:7px}#pname{font-size:28px}#pw{min-height:0;padding:8px 14px}#mug{width:104px;height:104px}}
-@media (max-height:480px){#pip{width:200px;top:calc(var(--t) + 92px)}#job{left:auto;right:76px;top:calc(var(--t) + 10px);width:300px}#bar{right:auto;width:360px}#drag{bottom:12%}#pip.phone{width:150px}#title h1{font-size:64px}#title .sub{margin-top:8px}#pick h2.t{font-size:26px!important}#act{width:104px;height:104px}#pow{right:126px}#bag{right:220px;bottom:calc(var(--b) + 20px)}}
+@media (max-height:480px){#hud.smash #sm{right:auto;width:370px}#pip{width:200px;top:calc(var(--t) + 92px)}#job{left:auto;right:76px;top:calc(var(--t) + 10px);width:300px}#bar{right:auto;width:360px}#drag{bottom:12%}#pip.phone{width:150px}#title h1{font-size:64px}#title .sub{margin-top:8px}#pick h2.t{font-size:26px!important}#act{width:104px;height:104px}#pow{right:126px}#bag{right:220px;bottom:calc(var(--b) + 20px)}}
 @media (prefers-reduced-motion:reduce){.pop,.bump #hpb{animation-duration:1.2s;animation-name:none}.hit::after{display:none}}
 </style>
 </head>
@@ -85,13 +89,13 @@ dl{margin:0 20px;text-align:left}dl div{display:flex;justify-content:space-betwe
 <div id="load">Opening The Store…</div>
 
 <section id="title" class="screen"><div class="top"><h1>SHNACKZ</h1><p class="sub">Survive Faizan’s Sunoco</p></div>
-<div class="bot"><button id="start" class="big">Walk In</button><button id="boss" class="second">Skip To The Boss</button><small>A parody made by friends. Not made or approved by Sunoco, Fox News or Pitt Halal.</small></div></section>
+<div class="bot"><button id="start" class="big">Walk In</button><div class="two"><button id="boss" class="second">Skip To The Boss</button><button id="room" class="second">Secret Room</button></div><small>A parody made by friends. Not made or approved by Sunoco, Fox News or Pitt Halal.</small></div></section>
 
 <section id="pick" class="screen"><h2 class="t">Pick Your Customer</h2><button id="prev" class="arrow" aria-label="Previous customer"><svg viewBox="0 0 30 44"><path d="M23 5 7 22l16 17"/></svg></button><button id="next" class="arrow" aria-label="Next customer"><svg viewBox="0 0 30 44"><path d="m7 5 16 17L7 39"/></svg></button>
 <div id="sheet"><div id="dots"></div><h2 id="pname"></h2><p id="ptag"></p><div id="pstats"></div><div id="pw"><div id="ppower"></div><p id="pdoes"></p></div><button id="go" class="big">Be This Person</button></div></section>
 
 <div id="hud"><div id="bar"><div id="who"></div><div id="hpb"><div id="hp"></div></div><div id="row"><div id="hearts" role="img"></div><div id="sn"><b>SHNACKZ</b><span id="count">0</span></div></div></div>
-<div id="job" role="status"></div><div id="drag"><i></i></div>
+<div id="job" role="status"></div><div id="drag"><i></i></div><div id="sm"><div id="sme"><span>You</span><b>99</b></div><button id="smquit">Leave</button><div id="shim"><span>Sonic</span><b>99</b></div></div><div id="smskip"><p id="smt"></p></div>
 <button id="pz" aria-label="Pause"><svg viewBox="0 0 20 22"><path d="M2 1h5v20H2zM13 1h5v20h-5z"/></svg></button>
 <button id="bag" class="pad3"><span>Drop Pitt Halal</span></button><button id="pow" class="pad3"><span id="powl">Power</span></button><button id="act" class="pad3"><span id="actl"></span></button></div>
 <div id="stick"><i></i></div><div id="pip"><div id="pipv"></div><div id="pipc"></div></div><div id="bubs"></div>
@@ -101,7 +105,9 @@ dl{margin:0 20px;text-align:left}dl div{display:flex;justify-content:space-betwe
 
 <section id="over" class="screen"><div class="box"><h2 class="head">Banned For Life</h2><p class="no">Do Not Serve This Person</p><img id="mug" alt="Your photo on the wall behind the register"><p id="mugn"></p><dl id="ostat"></dl><button id="again" class="big">Walk Back In</button><button id="oboss" class="second">Skip To The Boss</button><button id="swap" class="second">Pick Someone Else</button></div></section>
 
-<section id="win" class="screen"><div class="box"><div class="shop"><h2>Under New Management</h2><p>Raj Runs It Now. He Always Did.</p></div><p class="say">Faizan went home. You can now play as Day-Off Faizan.</p><dl id="wstat"></dl><p id="wbest"></p><button id="wagain" class="big">Play Again</button><button id="whome" class="second">Title Screen</button></div></section>
+<section id="win" class="screen"><div class="box"><div class="shop"><h2>Under New Management</h2><p>Raj Runs It Now. He Always Did.</p></div><p class="say">Faizan went home. You can now play as Day-Off Faizan.</p><dl id="wstat"></dl><p id="wbest"></p><button id="wagain" class="big">Play Again</button><button id="wroom" class="second">Enter The Secret Room</button><button id="whome" class="second">Title Screen</button></div></section>
+
+<section id="smend" class="screen"><div class="box"><div class="shop"><h2>You Beat Him</h2><p>He Says It Didn’t Count</p></div><dl><div><dt>Stocks He Lost</dt><dd>99</dd></div><div><dt>Times He Attacked You</dt><dd>0</dd></div><div><dt>Hours Of Your Life</dt><dd>11</dd></div></dl><button id="smagain" class="big">Run It Back</button><button id="smout" class="second">Get Out Of Here</button></div></section>
 
 <script type="module" src="js/game.js"></script>
 </body>

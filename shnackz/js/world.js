@@ -1,7 +1,7 @@
 // The Sunoco at 1855 Haymaker Rd, Monroeville. Meters, +x = east, +z = south, store front on z = 0.
 // Lot: measured off the satellite picture (26 px = 1 m). Looks: Safaan's Street View recording (Oct to Dec 2024), 2026-12-29.
 // Inside: Safaan's word (register directly on the left as you walk in, him facing you) + the Google review photos he sent; it all lives in inside().
-import { T, Batch, GEO, tex, text, srnd } from './util.js';
+import { T, lam, Batch, GEO, tex, text, srnd } from './util.js';
 
 export const DOOR = { x: -.2, z: 0 }, POST = { x: -4.75, z: -2.7, z0: -4.9, z1: -1.1 };
 export const boxes = [], stations = [], bags = []; // boxes = solid things {x0,x1,z0,z1,tall}; tall ones block his view
@@ -24,7 +24,7 @@ function swoosh(x, w, h, flip) {
   for (let i = 0; i < 10; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) { x.fillStyle = `rgba(90,190,255,${.75 - i * .07})`; x.save(); x.transform(1, 0, .5, 1, w * .4 + i * h * .24, j * h * .25); x.fillRect(0, 0, h * .24, h * .25); x.restore(); }
   x.restore();
 }
-const sign = (g, t, w, h, x, y, z, ry = 0, glow = 0, o = {}) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: glow, transparent: true, roughness: .7, ...o })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
+const sign = (g, t, w, h, x, y, z, ry = 0, glow = 0, o = {}) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), lam({ map: t, emissiveMap: t, emissive: '#ffffff', emissiveIntensity: glow, transparent: true, roughness: .7, ...o })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
 const board = (lines, c, bg, w = 256, h = 160, edge) => tex(w, h, (q, a, b) => { q.fillStyle = bg; q.fillRect(0, 0, a, b); if (edge) { q.strokeStyle = edge; q.lineWidth = 8; q.strokeRect(6, 6, a - 12, b - 12); } lines.forEach((l, i) => text(q, l, a / 2, (i + .5) * (b - 20) / lines.length + 12, Math.min(96, (b - 20) / lines.length * .92 | 0), c, 'Rubik', a - 30)); });
 function car(B, x, z, ry, c, L = 4.5, H = 0) {
   const k = Math.cos(ry), s = Math.sin(ry), at = (a, b) => [x + a * k + b * s, z - a * s + b * k], b = (col, a, y, bz, w, h, d) => { const [X, Z] = at(a, bz); B.box(col, X, y, Z, w, h, d, ry); };
@@ -56,10 +56,10 @@ function outside(W) {
   g.mesh(W.out, { cast: false });
 
   /* ---------- plants ---------- */
-  const o = new Batch(), autumn = ['#b8772c', '#c9922f', '#8f8a3a', '#6f8238', '#a8562a', '#5b7d35'], red = ['#9c1f38', '#7f1830', '#b32a41'];
+  const o = new Batch(), far = new Batch(), autumn = ['#b8772c', '#c9922f', '#8f8a3a', '#6f8238', '#a8562a', '#5b7d35'], red = ['#9c1f38', '#7f1830', '#b32a41'];
   const bush = (x, z, s = 1, p = red) => { o.ball(p[0], x, .55 * s, z, .78 * s, .66 * s, .74 * s); for (let i = 0; i < 6; i++) o.ball(p[i % p.length], x + (srnd() - .5) * s, (.4 + srnd() * .55) * s, z + (srnd() - .5) * s, .42 * s); };
-  const tree = (x, z, s = 1, p = autumn) => { o.cyl('#6b5140', x, 0, z, .2 * s, 2.6 * s); const c = srnd() * p.length | 0; for (let i = 0; i < 6; i++) o.ball(p[(c + (i > 3 ? 1 : 0)) % p.length], x + (srnd() - .5) * 2.4 * s, (3.4 + srnd() * 1.6) * s, z + (srnd() - .5) * 2.4 * s, 1.4 * s, 1.2 * s, 1.4 * s); };
-  const pine = (x, z, s = 1) => { o.cyl('#5d4636', x, 0, z, .2 * s, 1.4 * s); for (let i = 0; i < 4; i++) o.put(GEO.cone, i % 2 ? '#2f4f37' : '#38593d', x, (1.9 + i * 1.45) * s, z, (1.9 - i * .4) * s, 2.1 * s, (1.9 - i * .4) * s, i); };
+  const tree = (x, z, s = 1, p = autumn) => { far.cyl('#6b5140', x, 0, z, .2 * s, 2.6 * s); const c = srnd() * p.length | 0; for (let i = 0; i < 6; i++) far.ball(p[(c + (i > 3 ? 1 : 0)) % p.length], x + (srnd() - .5) * 2.4 * s, (3.4 + srnd() * 1.6) * s, z + (srnd() - .5) * 2.4 * s, 1.4 * s, 1.2 * s, 1.4 * s); };
+  const pine = (x, z, s = 1) => { far.cyl('#5d4636', x, 0, z, .2 * s, 1.4 * s); for (let i = 0; i < 4; i++) far.put(GEO.cone, i % 2 ? '#2f4f37' : '#38593d', x, (1.9 + i * 1.45) * s, z, (1.9 - i * .4) * s, 2.1 * s, (1.9 - i * .4) * s, i); };
   o.poly('#a89f92', .12, [[16.6, 8.3], [10.2, 24.6], [8, 23.4], [8.6, 20], [13.6, 9]]); o.poly('#7ba152', .14, [[16.3, 8.8], [10.1, 24.1], [9.2, 23.6], [14.9, 9]]); o.poly('#7a4038', .15, [[14.8, 9], [9.2, 23.4], [8.4, 22.8], [9, 20.2], [13.8, 9.3]]);
   const dry = ['#b6a23c', '#8e7b35', '#77883a']; for (const [x, z, s, d] of [[14, 9.9, 1], [13.1, 12.3, .8, 1], [12.4, 14.4, 1.05, 1], [11.4, 16.9, .8, 1], [10.5, 19, 1.15], [9.5, 21.8, 1]]) bush(x, z, s, d ? dry : red);
   for (const [x, z, w, d] of [[13.4, 11.4, 2.6, 4.5], [11.4, 16.4, 2.6, 5.4], [9.9, 21.3, 2, 4.4]]) solid(x, z, w, d, false);
@@ -68,7 +68,7 @@ function outside(W) {
   for (const [x, z, s] of [[3, -17, 1.4], [15.6, -14, 1.2], [21, -17, 1.4], [11, -21, 1.5], [33, 22, 1.3], [38, 7, 1.4], [28, 34, 1.3], [-60, -30, 1.6], [-66, 40, 1.7]]) tree(x, z, s);
   for (const [x, z, s] of [[-13, -14, 1.1], [-10, -16.5, 1.2], [-2, -14.6, 1.25], [1.4, -14, 1], [-16.4, -18, 1.3]]) pine(x, z, s);
   // the hill behind, full of fall colors, and the green field on the other side of Broadway
-  for (let i = 0; i < 150; i++) { const a = srnd(), x = -40 + a * 130, k = srnd(), z = -45 - k * 34, y = k * 17 * Math.sin(Math.PI * Math.min(1, a * .9 + .15)); o.ball(autumn[srnd() * 6 | 0], x, y + 1.6, z, 3.4 + srnd() * 2, 3 + srnd() * 1.6, 3.4); }
+  for (let i = 0; i < 150; i++) { const a = srnd(), x = -40 + a * 130, k = srnd(), z = -45 - k * 34, y = k * 17 * Math.sin(Math.PI * Math.min(1, a * .9 + .15)); far.ball(autumn[srnd() * 6 | 0], x, y + 1.6, z, 3.4 + srnd() * 2, 3 + srnd() * 1.6, 3.4); }
   o.poly('#79a953', -.02, [[-120, -110], [-120, -14], [-40, -14], [-40, -110]]);
 
   /* ---------- back corners ---------- */
@@ -124,7 +124,7 @@ function outside(W) {
   o.box('#b3a48f', -54, 0, 20, 16, 4.4, 20); o.box('#8d8172', -54, 4.4, 20, 16.4, .8, 20.4); o.box('#2b2b2e', -45.9, 1.4, 22, .1, 2.6, 12); sign(W.out, tex(256, 256, (q) => { q.fillStyle = '#3a2a22'; q.fillRect(0, 0, 256, 256); q.fillStyle = '#f0a23c'; q.beginPath(); q.arc(128, 128, 96, Math.PI, 0); q.fill(); q.fillRect(32, 158, 192, 56); text(q, 'BURGERS', 128, 140, 46, '#d62300', 'Rubik', 184); }), 3.4, 3.4, -45.8, 6.4, 14, Math.PI / 2, .2);
   for (let i = 0; i < 7; i++) car(o, -41.5, -6 + i * 5.6, .3, ['#b8322a', '#dfe3e8', '#7f91a5', '#1c5fb8', '#dfe3e8', '#39465a', '#b8322a'][i]);
   for (const [x, z, c, r] of [[38, -4, '#e6e6e1', '#5a5f6a'], [36, 9, '#b0533d', '#5b4a44'], [31, 24, '#8f4636', '#3f4a3f'], [44, 24, '#dfe3ea', '#59616e'], [22, -30, '#e8dfc3', '#6b5c55']]) { o.box(c, x, 0, z, 7, 3.2, 8, .3); for (let i = 0; i < 5; i++) o.box(r, x, 3.2 + i * .4, z, 7.8 - i * 1.6, .42, 8.8, .3); o.box('#2b333d', x - 3.4, 1.1, z + 1.4, .3, 1.1, 1.2, .3); }
-  o.mesh(W.out);
+  o.mesh(W.out); W.far = far.mesh(W.out, { cast: false });
 }
 
 function shell(W) {
@@ -133,7 +133,7 @@ function shell(W) {
   low.box(wall, 8.1, 0, -5, .2, .8, 10.2); low.box(wall, -4.8, 0, .1, 6.6, .8, .2); low.box(wall, 4.6, 0, .1, 7, .5, .2); low.mesh(W.shell); // cut-away height
   up.box(wall, 8.1, .8, -5, .2, H - .8, 10.2); up.box(wall, -4.8, .8, .1, 6.6, H - .8, .2); up.box(wall, 6.9, .5, .1, 2.4, H - .5, .2); up.box(wall, 0, 2.45, .1, 16.2, H - 2.45, .2); for (const x of [-1.45, 1.05, 3.4, 5.65]) up.box('#c9cdd2', x, .5, .1, .12, 2, .22);
   W.front = new T.Group(); W.shell.add(W.front); up.mesh(W.front);
-  const glass = new T.Mesh(new T.PlaneGeometry(4.6, 1.95), new T.MeshStandardMaterial({ color: '#8fb4cc', transparent: true, opacity: .25, roughness: .1, depthWrite: false })); glass.position.set(3.4, 1.48, .1); W.front.add(glass);
+  const glass = new T.Mesh(new T.PlaneGeometry(4.6, 1.95), lam({ color: '#8fb4cc', transparent: true, opacity: .25, roughness: .1, depthWrite: false })); glass.position.set(3.4, 1.48, .1); W.front.add(glass);
   // left half: two posters on a solid wall (the register is right behind it). Right half: OPEN / LOTTO / ATM neon in the window.
   const F = (t, w, h, x, y, glow = .05) => sign(W.front, t, w, h, x, y, .23, 0, glow);
   F(tex(200, 256, (q, a, b) => { q.fillStyle = '#fff'; q.fillRect(0, 0, a, b); [['#d8322a', 0], ['#f59a2a', 30], ['#1f3f9e', 60], ['#4b86c9', 90]].forEach(([c, d]) => { q.fillStyle = c; q.beginPath(); q.moveTo(0, 40 + d); q.lineTo(a, 0 + d); q.lineTo(a, 24 + d); q.lineTo(0, 64 + d); q.fill(); }); sunoco(q, 100, 196, 170); }), 1.35, 1.6, -6.2, 1.55);
@@ -146,7 +146,7 @@ function shell(W) {
     q.fillStyle = '#17140f'; q.fillRect(834, 0, 430, b); text(q, 'CHOICE', 1049, 34, 52, '#e98a4b', 'Rubik', 400); text(q, 'TOBACCO & FOOD MART', 1049, 96, 44, '#fff', 'Rubik', 404); text(q, 'WELCOME TO SUNOCO', 1650, 76, 80, '#fff', 'Rubik', 620); });
   W.glow.push(sign(W.roofG, ban, 16.9, 1.18, 0, H + .72, .92, 0, .25), sign(W.roofG, tex(1024, 110, (q, w, h) => { q.fillStyle = BLUE; q.fillRect(0, 0, w, h); [['#c5202b', .86], ['#e8552b', .74], ['#f59a2a', .64], ['#ffc12c', .56]].forEach(([c, k]) => { q.fillStyle = c; q.beginPath(); q.moveTo(0, 0); q.lineTo(w * k * .5, 0); q.quadraticCurveTo(w * k * .86, h * .3, w * k, h); q.lineTo(0, h); q.fill(); }); }), 11, 1.18, 8.62, H + .72, -4.7, Math.PI / 2, .25), sign(W.roofG, tex(1024, 110, (q, w, h) => { q.fillStyle = BLUE; q.fillRect(0, 0, w, h); text(q, 'WELCOME TO SUNOCO', w / 2, 58, 84, '#fff', 'Rubik', 900); }), 11, 1.18, -8.62, H + .72, -4.7, -Math.PI / 2, .25));
   boxes.push({ x0: -8.3, x1: 8.3, z0: -10.4, z1: -9.9, tall: true }, { x0: -8.4, x1: -7.95, z0: -10.2, z1: .2, tall: true }, { x0: 7.95, x1: 8.4, z0: -10.2, z1: .2, tall: true }, { x0: -8.3, x1: -1.25, z0: -.08, z1: .25, tall: true }, { x0: .85, x1: 8.3, z0: -.08, z1: .25, tall: true });
-  const leaf = () => { const G = new T.Group(), a = new T.Mesh(new T.BoxGeometry(1, 2.4, .06), new T.MeshStandardMaterial({ color: '#a9cbe0', transparent: true, opacity: .3, roughness: .1 })); G.add(a); const B = new Batch(); for (const s of [-.5, .5]) B.box('#2b2f3a', s, -1.2, 0, .08, 2.4, .1); B.box('#2b2f3a', 0, -1.2, 0, 1, .1, .1).box('#2b2f3a', 0, 1.1, 0, 1, .1, .1).box('#e8442c', 0, -.1, .05, .9, .1, .03); B.mesh(G); W.shell.add(G); return G; };
+  const leaf = () => { const G = new T.Group(), a = new T.Mesh(new T.BoxGeometry(1, 2.4, .06), lam({ color: '#a9cbe0', transparent: true, opacity: .3, roughness: .1 })); G.add(a); const B = new Batch(); for (const s of [-.5, .5]) B.box('#2b2f3a', s, -1.2, 0, .08, 2.4, .1); B.box('#2b2f3a', 0, -1.2, 0, 1, .1, .1).box('#2b2f3a', 0, 1.1, 0, 1, .1, .1).box('#e8442c', 0, -.1, .05, .9, .1, .03); B.mesh(G); W.shell.add(G); return G; };
   W.doors = [leaf(), leaf()]; W.setDoor = k => { W.doors[0].position.set(-.7 - k * .95, 1.2, .04); W.doors[1].position.set(.3 + k * .95, 1.2, .04); }; W.setDoor(0);
 }
 
@@ -154,7 +154,7 @@ function inside(W) {
   // From the Google review photos Safaan sent (Oct 2026): back wall = "Welcome to Choice Foodmart" coolers with the Live Bait pillar, Haymaker wall = "Thank you for patronizing" Pepsi, Coke and Monster coolers,
   // three rows of shnackz running toward them, shirt rack and Sweet Spot rack at the near end, lottery and Snapple at the front window, two TVs hanging from the ceiling toward the register.
   const ft = tex(256, 256, x => { x.fillStyle = '#6f675c'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#bdb09d' : '#b5a895'; x.fillRect(i * 128 + 3, j * 128 + 3, 122, 122); for (let k = 0; k < 9; k++) { x.fillStyle = `rgba(${k % 2 ? '90,78,64' : '235,226,210'},.10)`; x.fillRect(i * 128 + 6 + srnd() * 80, j * 128 + 6 + srnd() * 80, 34, 26); } } }); ft.wrapS = ft.wrapT = T.RepeatWrapping; ft.repeat.set(12, 7.5);
-  const floor = new T.Mesh(new T.PlaneGeometry(16, 10), new T.MeshStandardMaterial({ map: ft, roughness: .5 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, .012, -5); floor.receiveShadow = true; W.inside.add(floor);
+  const floor = new T.Mesh(new T.PlaneGeometry(16, 10), lam({ map: ft, roughness: .5 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, .012, -5); floor.receiveShadow = true; W.inside.add(floor);
   const n = new Batch(), I = W.inside;
   /* register: walk in, it is right there on your left, and he is behind it looking at you */
   n.box('#22252d', -3.3, 0, -3.15, .95, 1.02, 5); n.box('#f2ede2', -3.3, 1.02, -3.15, 1.1, .08, 5.1); for (const y of [.12, .5, .9]) n.box('#6dffa0', -2.8, y, -3.15, .03, .03, 4.9); for (let r = 0; r < 2; r++) for (let i = 0; i < 20; i++) n.box(PAL[((i / 3 | 0) * 3 + r) % 10], -2.83, .17 + r * .38, -5.5 + i * .245, .05, .26, .15); solid(-3.3, -3.15, 1.05, 5.1, false, 'counter');
@@ -165,9 +165,9 @@ function inside(W) {
   for (let r = 0; r < 5; r++) { n.box('#3a3d45', -5.82, .4 + r * .42, -3.2, .34, .05, 5.6); n.box('#6dffa0', -5.66, .38 + r * .42, -3.2, .02, .03, 5.6); for (let i = 0; i < 25; i++) n.box(PAL[((i / 4 | 0) * 7 + r * 3) % 10], -5.76, .45 + r * .42, -5.85 + i * .222, .2, .29, .17); } solid(-5.8, -3.2, .4, 5.7, false);
   /* a cooler with bottles; face = z (back wall) or x (right wall) */
   const fridge = (x, z, w, face, hd, hc, shelves = 5) => { const H = 2.15, px = (a, d) => face === 'z' ? [x + a, z + d] : [x - d, z + a], b = (c, a, y, d, ww, h, dd) => { const [X, Z] = px(a, d); n.box(c, X, y, Z, face === 'z' ? ww : dd, h, face === 'z' ? dd : ww); }; b('#15171c', 0, 0, 0, w, H, .7); b('#eef7ff', 0, .26, .36, w - .16, H - .5, .02); if (hc) b(hc, 0, H - .3, .37, w - .04, .28, .05); const k = Math.max(2, w / .17 | 0);
-    for (let r = 0; r < shelves - 1; r++) for (let i = 0; i < k - 1; i++) { const [X, Z] = px(-w / 2 + .17 + i * (w - .34) / Math.max(1, k - 2), .4); n.cyl(PAL[((x * 7 + z * 3 | 0) + r * 3 + (i >> 2) + 40) % 10], X, .3 + r * .38, Z, .062, .28); } b('#0f1115', 0, 0, .37, w, .22, .05);
+    for (let r = 0; r < shelves - 1; r++) for (let i = 0; i < k - 1; i++) { const [X, Z] = px(-w / 2 + .17 + i * (w - .34) / Math.max(1, k - 2), .4); n.can(PAL[((x * 7 + z * 3 | 0) + r * 3 + (i >> 2) + 40) % 10], X, .3 + r * .38, Z, .062, .28); } b('#0f1115', 0, 0, .37, w, .22, .05);
     if (hd) { const [X, Z] = px(0, .41); sign(I, tex(256, 64, (q) => { q.fillStyle = hc; q.fillRect(0, 0, 256, 64); text(q, hd, 128, 34, 46, '#fff', 'Rubik', 236); }), w - .06, .27, X, H - .15, Z, face === 'z' ? 0 : -Math.PI / 2, .7); } };
-  W.coolerDoors = []; const door = (x, z, w) => { const d = new T.Group(), p = new T.Mesh(new T.BoxGeometry(w, 1.85, .05), new T.MeshStandardMaterial({ color: '#cfe8ff', transparent: true, opacity: .16, roughness: .05 })); p.position.x = w / 2; d.add(p); const B = new Batch(); B.box('#101216', w - .03, -.93, 0, .07, 1.86, .08).box('#101216', .03, -.93, 0, .07, 1.86, .08).box('#c7ccd4', w - .12, -.25, .06, .04, .6, .05); B.mesh(d, { cast: false }); d.position.set(x - w / 2, 1.17, z); I.add(d); W.coolerDoors.push(d); };
+  W.coolerDoors = []; const door = (x, z, w) => { const d = new T.Group(); const B = new Batch(); B.box('#101216', w - .03, -.93, 0, .07, 1.86, .08).box('#101216', .03, -.93, 0, .07, 1.86, .08).box('#c7ccd4', w - .12, -.25, .06, .04, .6, .05); B.mesh(d, { cast: false }); d.position.set(x - w / 2, 1.17, z); I.add(d); W.coolerDoors.push(d); };
   /* back wall, left to right: iced tea, milk and juice, pillar with Live Bait, five walk-in doors with the Energy Zone sign */
   fridge(-3.3, -9.5, 1.5, 'z'); door(-3.3, -9.04, 1.46); fridge(-1.95, -9.5, .85, 'z'); door(-1.95, -9.04, .8); sign(I, board(['ICED TEA'], '#ffd23c', '#c8452f', 256, 64), 1.3, .33, -3.3, 2.32, -9.1, 0, .2);
   n.box('#e6e3dc', -1.05, 0, -9.45, .75, 2.95, .95); n.box('#a9a7a2', -1.05, .9, -9.44, .77, .4, .95); for (let i = 0; i < 5; i++) { fridge(-.05 + i * 1.02, -9.5, 1, 'z'); door(-.05 + i * 1.02, -9.04, .96); }
@@ -189,17 +189,25 @@ function inside(W) {
   { const x = -1.5, z = -6.5; n.box('#777c85', x, 1.42, z, 1.7, .05, .05); n.box('#777c85', x - .8, 0, z, .05, 1.45, .05); n.box('#777c85', x + .8, 0, z, .05, 1.45, .05); const C = ['#8f959e', '#2f59b8', '#f3f3f0', '#8f959e', '#b3202c', '#1f2f55', '#f3f3f0', '#2f59b8', '#f2a81d']; C.forEach((c, i) => { n.box(c, x - .68 + i * .17, .55, z, .1, .82, .62); }); solid(x, z, 1.75, .7, true, 'rack');
     sign(I, tex(200, 230, q => { q.fillStyle = '#f2a81d'; q.beginPath(); [[50, 6], [150, 6], [196, 46], [172, 86], [152, 74], [152, 226], [48, 226], [48, 74], [28, 86], [4, 46]].forEach(p => q.lineTo(...p)); q.fill(); text(q, 'STEEL CITY', 100, 78, 30, '#1b1b1e', 'Rubik', 92); q.fillStyle = '#1b1b1e'; q.beginPath(); q.ellipse(100, 112, 30, 18, 0, 0, 7); q.fill(); text(q, 'FOOTBALL', 100, 150, 26, '#1b1b1e', 'Rubik', 92); }), .92, 1.05, x, .95, z + .4, 0, .1); sign(I, board(['T-SHIRTS', '$6.99'], RED, '#ffd90f', 160, 150), .55, .5, x, 1.72, z, 0, .1, { side: T.DoubleSide }); }
   /* front window: lottery stand, the big lottery machine, the Snapple cooler. Own mesh so it can fade when you stand behind it */
-  const f = new Batch(); f.box('#1d8a45', 5.6, 0, -.6, 1, 1.05, .7); f.box('#f0d23a', 5.6, .5, -.96, .6, .3, .02); f.box('#2b2d33', 4.35, 0, -.62, 1.15, 1.75, .75); f.box('#8d929b', 4.35, 0, -.6, 1.25, 1.4, .6); f.box('#2f9a45', 4.35, 1.75, -.6, 1.25, .5, .6); f.box('#4a7fe0', 4.35, .85, -1.01, .85, .75, .02); f.box('#1c3f9e', 3, 0, -.62, 1, 2, .8); f.box('#e9f6ff', 3, .3, -1.03, .86, 1.45, .02); for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) f.cyl(PAL[(i + r * 2) % 10], 2.68 + i * .13, .34 + r * .36, -1.06, .05, .26); for (let i = 0; i < 4; i++) f.box(['#f0d23a', '#7a3fc0'][i % 2], 2.72 + (i % 2) * .5, 2 + (i >> 1) * .22, -.62, .46, .2, .5); f.box('#1c5fb8', 7.4, 0, -.7, .7, 1.5, .6);
+  const f = new Batch(); f.box('#1d8a45', 5.6, 0, -.6, 1, 1.05, .7); f.box('#f0d23a', 5.6, .5, -.96, .6, .3, .02); f.box('#2b2d33', 4.35, 0, -.62, 1.15, 1.75, .75); f.box('#8d929b', 4.35, 0, -.6, 1.25, 1.4, .6); f.box('#2f9a45', 4.35, 1.75, -.6, 1.25, .5, .6); f.box('#4a7fe0', 4.35, .85, -1.01, .85, .75, .02); f.box('#1c3f9e', 3, 0, -.62, 1, 2, .8); f.box('#e9f6ff', 3, .3, -1.03, .86, 1.45, .02); for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) f.can(PAL[(i + r * 2) % 10], 2.68 + i * .13, .34 + r * .36, -1.06, .05, .26); for (let i = 0; i < 4; i++) f.box(['#f0d23a', '#7a3fc0'][i % 2], 2.72 + (i % 2) * .5, 2 + (i >> 1) * .22, -.62, .46, .2, .5); f.box('#1c5fb8', 7.4, 0, -.7, .7, 1.5, .6);
   W.frontStuff = f.mesh(I, { mat: { transparent: true } }); solid(4.3, -.62, 3.7, .8); solid(7.4, -.7, .8, .8);
   /* the two TVs hanging from the ceiling, turned toward the register: one shows the cameras, the other one shows HIM */
   W.tvCanvas = tex(16, 9, (q, a, b) => { q.fillStyle = '#0d1430'; q.fillRect(0, 0, a, b); }); const cams = tex(384, 216, (q, a, b) => { q.fillStyle = '#05070c'; q.fillRect(0, 0, a, b); for (let i = 0; i < 9; i++) { const x = (i % 3) * 128 + 2, y = (i / 3 | 0) * 72 + 2; q.fillStyle = ['#5d6a74', '#77828a', '#4a5a50', '#6a6f86'][i % 4]; q.fillRect(x, y, 124, 68); q.fillStyle = 'rgba(20,24,32,.55)'; for (let k = 0; k < 4; k++) q.fillRect(x + srnd() * 90, y + srnd() * 44, 30, 18); q.fillStyle = 'rgba(230,240,255,.5)'; q.fillRect(x + srnd() * 90, y + 8, 26, 8); } });
   W.tvs = []; const tv = (x, z, t) => { const g = new T.Group(); g.position.set(x, 2.95, z); g.rotation.y = -.78; g.rotation.order = 'YXZ'; g.rotation.x = .16; const B = new Batch(); B.box('#0b0c10', 0, -.58, -.05, 1.94, 1.14, .08); B.box('#2a2c32', 0, .5, -.05, .06, .6, .06); const bm = B.mesh(g, { cast: false, mat: { transparent: true } }); const s = new T.Mesh(new T.PlaneGeometry(1.84, 1.035), new T.MeshBasicMaterial({ map: t, transparent: true })); W.tvs.push({ x, z, m: [bm.material, s.material], o: 1 }); g.add(s); I.add(g); return s; };
   tv(-.6, -7.9, cams); W.tv = tv(1.5, -5.85, W.tvCanvas);
   n.box('#7a5236', -5.3, 0, -9.94, 1.2, 2.2, .1); n.ball('#e8c65a', -4.85, 1.05, -9.84, .07); n.mesh(I);
-  sign(I, board(['RESTROOM', 'CUSTOMERS ONLY'], RED, '#ffffff', 256, 128), 1.1, .55, -5.3, 2.5, -9.85, 0, .15); sign(I, board(['WE DO NOT', 'SET THE', 'GAS PRICE'], BLUE, YEL, 256, 190, BLUE), 1.3, .96, -7.1, 2, -9.97, 0, .15);
+  sign(I, board(['RESTROOM', 'CUSTOMERS ONLY'], RED, '#ffffff', 256, 128), 1.1, .55, -5.3, 2.5, -9.85, 0, .15); sign(I, board(['WE DO NOT', 'SET THE GAS PRICE'], BLUE, YEL, 256, 110, BLUE), 1.5, .64, -7, 2.55, -7.0, 0, .15);
+  // the not very secret room: a blue door that glows, next to the restroom
+  const sd = new Batch(); sd.box('#1378b8', -7.1, 0, -9.93, 1.15, 2.2, .1).box('#0b4f7d', -7.1, .15, -9.87, .9, .85, .03).box('#0b4f7d', -7.1, 1.15, -9.87, .9, .85, .03).ball('#e8c65a', -6.68, 1.05, -9.82, .07); sd.mesh(I, { cast: false, mat: { emissive: '#1378b8', emissiveIntensity: .45 } }); W.secret = sign(I, board(['DO NOT', 'ENTER'], '#ffffff', '#1378b8', 256, 140, '#7fd4ff'), 1.15, .62, -7.1, 2.62, -9.86, 0, .8);
+  n2crate(I);
 }
 
+/* a milk crate in the middle of the floor. Somebody lives on it. */
+export const PERCH = { x: -1.15, z: -3.55, y: .36 };
+function n2crate(I) { const c = new Batch(); c.box('#c42a22', PERCH.x, .0, PERCH.z, 1, .36, .8); for (let i = 0; i < 4; i++) c.box('#7d1510', PERCH.x - .36 + i * .24, .1, PERCH.z + .405, .15, .16, .02); c.mesh(I); solid(PERCH.x, PERCH.z, 1, .8, false); }
+
 function acts(W) {
+  stations.push({ id: 'room', x: -7.05, z: -9, label: 'Enter The Secret Room', time: .45, cd: 0, r: 1.15, wait: 3, from: 1, open: 1 });
   const S = (id, x, z, label, time, dmg, line, o = {}) => stations.push({ id, x, z, label, time, dmg, line, cd: 0, r: 1.35, wait: 22, from: 1, ...o });
   S('door', 2, -8.15, 'Open Every Cooler', 1.5, 11, 'door'); S('bait', -1.05, -8.2, 'Let The Live Bait Out', 1.5, 14, 'bait'); S('pepsi', 6.45, -7, 'Shake Every Pepsi', 1.5, 11, 'pepsi'); S('shirt', -1.5, -5.6, 'Try On Every Shirt', 1.4, 10, 'shirt'); S('squish', 1.7, -1.75, 'Squish Every Cupcake', 1.4, 10, 'squish'); S('lotto', 4.4, -1.6, 'Hog The Lottery Machine', 1.5, 12, 'lotto'); S('toilet', -5.2, -9, 'Destroy The Bathroom', 1.8, 16, 'toilet');
   // done to his face: he allows it, he just hates it
