@@ -299,5 +299,60 @@ export const VOICE = {
 "I clocked out, boss.",
 76.142,
 1.112
+],
+"r1": [
+"One game. Ninety-nine stock.",
+77.404,
+1.507
+],
+"r2": [
+"I'm not running. It's called spacing.",
+79.061,
+1.858
+],
+"r3": [
+"Too slow!",
+81.069,
+0.702
+],
+"r4": [
+"Just approach, bro.",
+81.921,
+1.13
+],
+"r5": [
+"That didn't count.",
+83.201,
+0.782
+],
+"r6": [
+"Run it back.",
+84.134,
+0.689
+],
+"r7": [
+"You seem mad.",
+84.973,
+0.821
+],
+"k1": [
+"Bro, just FIGHT him!",
+85.944,
+1.224
+],
+"k2": [
+"He does this EVERY time!",
+87.318,
+1.441
+],
+"z1": [
+"Don't do it. Go home.",
+88.909,
+1.18
+],
+"z2": [
+"I have work in the morning.",
+90.239,
+1.199
 ]
 };
